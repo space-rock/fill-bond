@@ -1,0 +1,23 @@
+{
+  "name": "fillbond",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scenario": "node --env-file=.env bench/scenario.ts",
+    "bench": "node --env-file=.env bench/latency.ts --drive",
+    "typecheck": "tsc --noEmit",
+    "selftest": "node bench/selftest.ts"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/space-rock/fill-bond.git"
+  },
+  "license": "MIT"
+}

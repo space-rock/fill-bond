@@ -1,0 +1,20 @@
+{
+  "orderId": "0x728a9f640aa591d5eab6924b373a3268dc0bc7626758d0ca2d7bb0d6be02b2e1",
+  "L0 open (Base)": "https://sepolia.basescan.org/tx/0x31820763e107190e88c3bcd82eee95259af9a74cc6f0ff6f6c76fb105728b0c9",
+  "L1 register (Unichain)": "https://sepolia.uniscan.xyz/tx/0xf2e43931271ac3ed07c7f13f1992459eb052fdc0818ef290b02a082870d8f6b9",
+  "L1 latency ms": 4921,
+  "reserve A 400": "https://sepolia.uniscan.xyz/tx/0x730a101cbd148e217d1ef218ceb0b96cfb397cc7d19b4ba4e891c6a94603b6dd",
+  "reserve B 350": "https://sepolia.uniscan.xyz/tx/0xeb906cb783dd813cbb1b1cb7cc1e436d436d5d6da33f13cfec7b1ad95991202c",
+  "reserve C 250": "https://sepolia.uniscan.xyz/tx/0x1a2f9a2b59531bf26f0d4bbc0851f94d2ac64ce28c8fb443416a0813f250fb25",
+  "fill A 400": "https://sepolia.uniscan.xyz/tx/0x7b3da7eb624ecf4a53bcfdbba68c4bcc694f31971eb17694d422536b29fe51e8",
+  "fill B 350": "https://sepolia.uniscan.xyz/tx/0xf64a90a6d1aa7742f604a0e127dd30c6defdce475cce8815b1af6fa54a056dcc",
+  "L2 release A (Base)": "https://sepolia.basescan.org/tx/0xa92ab8ffca0cea975623d028ece0533f34ee4560313482b6e2ffdb230b7e332d",
+  "L2 latency A ms": 2611,
+  "L2 release B (Base)": "https://sepolia.basescan.org/tx/0xde981739378511c98a807653f0b56d1132529d405275954f9ebe0aa581c5bd1b",
+  "L2 latency B ms": 3009,
+  "L3 close (Unichain)": "https://sepolia.uniscan.xyz/tx/0x1615c9c1df88066cdcab7530f4918aafdbee3aa1b1f317c9763cb2bc91cc8d34",
+  "slash C (Unichain)": "https://sepolia.uniscan.xyz/tx/0x1615c9c1df88066cdcab7530f4918aafdbee3aa1b1f317c9763cb2bc91cc8d34  amount=25000000",
+  "L4 refund (Base)": "https://sepolia.basescan.org/tx/0xedf1d5649b67c52510964f8ad0d95746aaccba51282a7c043a5b8927991fb8c0  amount=252500000",
+  "L4 latency ms (closed->refund)": 3266,
+  "reactive contract": "https://lasna.reactscan.net/address/0xfD7e4b4A1251D49406A36Cedcfc12C9Da2EAc5Bf"
+}

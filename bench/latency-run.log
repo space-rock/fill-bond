@@ -1,0 +1,43 @@
+reactive funds before: 6.2393 lREACT
+L1 sample 1/3: 4505 ms
+L1 sample 2/3: 4378 ms
+L1 sample 3/3: 3682 ms
+order 0x9a0f802e374c372cc2b1e95af14264522fd03727589bab42e4a54ca97bf2c63b registered; driving 100 fills
+fills sent: 1/100fills sent: 2/100fills sent: 3/100fills sent: 4/100fills sent: 5/100fills sent: 6/100fills sent: 7/100fills sent: 8/100fills sent: 9/100fills sent: 10/100fills sent: 11/100fills sent: 12/100fills sent: 13/100fills sent: 14/100fills sent: 15/100fills sent: 16/100fills sent: 17/100fills sent: 18/100fills sent: 19/100fills sent: 20/100fills sent: 21/100fills sent: 22/100fills sent: 23/100fills sent: 24/100fills sent: 25/100fills sent: 26/100fills sent: 27/100fills sent: 28/100fills sent: 29/100fills sent: 30/100fills sent: 31/100fills sent: 32/100fills sent: 33/100fills sent: 34/100fills sent: 35/100fills sent: 36/100fills sent: 37/100fills sent: 38/100fills sent: 39/100fills sent: 40/100fills sent: 41/100fills sent: 42/100fills sent: 43/100fills sent: 44/100fills sent: 45/100fills sent: 46/100fills sent: 47/100fills sent: 48/100fills sent: 49/100fills sent: 50/100fills sent: 51/100fills sent: 52/100fills sent: 53/100fills sent: 54/100fills sent: 55/100fills sent: 56/100fills sent: 57/100fills sent: 58/100fills sent: 59/100fills sent: 60/100fills sent: 61/100fills sent: 62/100fills sent: 63/100fills sent: 64/100fills sent: 65/100fills sent: 66/100fills sent: 67/100fills sent: 68/100fills sent: 69/100fills sent: 70/100fills sent: 71/100fills sent: 72/100fills sent: 73/100fills sent: 74/100fills sent: 75/100fills sent: 76/100fills sent: 77/100fills sent: 78/100fills sent: 79/100fills sent: 80/100fills sent: 81/100fills sent: 82/100fills sent: 83/100fills sent: 84/100fills sent: 85/100fills sent: 86/100fills sent: 87/100fills sent: 88/100fills sent: 89/100fills sent: 90/100fills sent: 91/100fills sent: 92/100fills sent: 93/100fills sent: 94/100fills sent: 95/100fills sent: 96/100fills sent: 97/100fills sent: 98/100fills sent: 99/100fills sent: 100/100
+
+L2 Filled(Unichain) -> Released(Base): n=100/100
+  p50 2.35 s  p95 3.14 s  p99 3.38 s  max 8.20 s
+L1 OrderOpened(Base) -> OrderRegistered(Unichain): n=3
+  p50 4.38 s  max 4.50 s
+
+Illustrative steady-flow model @ $100000/day:
+  solver capital tied up, FillBond (p50 2.35 s): $2.72
+  solver capital tied up, 10-min bridge baseline:      $694.44
+  reduction: 255x
+
+results written to bench/results.csv
+waiting for the order to close and refund...
+
+reactive transactions paid by 0xfD7e4b4A1251D49406A36Cedcfc12C9Da2EAc5Bf in Lasna blocks 9846582-9847376: 237 txs, 3.7106 lREACT
+kind                        count   avg gas  avg lREACT  total lREACT
+Filled (release)              100    243199     0.02432        2.4320
+Released (ack)                100     80479     0.00805        0.8048
+cron10 tick                    18     96226     0.00962        0.1732
+OrderClosed (refund)            4    287881     0.02879        0.1152
+OrderOpened (register)          4    223416     0.02234        0.0894
+cron100 tick                    7     88923     0.00889        0.0622
+Refunded (ack)                  4     84518     0.00845        0.0338
+
+reactive funds after: 1.1410 lREACT (top-ups during run: 0.0000)
+charged to the contract (reserves+balance delta): 5.0982 lREACT over 237 reactions
+tx gas cost per receipts:                          3.7106 lREACT
+=> fixed surcharge per reaction (fee = price x (gasUsed + K), K=100k): 0.00586 lREACT
+kind                       avg charged lREACT
+Filled (release)           0.03017
+Released (ack)             0.01390
+cron10 tick                0.01548
+OrderClosed (refund)       0.03464
+OrderOpened (register)     0.02820
+cron100 tick               0.01475
+Refunded (ack)             0.01431
+per fill, all-in (fills + L1 samples + cron + close + refund), as charged: 0.0510 lREACT

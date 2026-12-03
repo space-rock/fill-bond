@@ -1,0 +1,8 @@
+stack deployments/drillB  order 0x994aa77bf754c5fa22bd7d922a8f5de503b5a0d1ebd2de71f779f1bba6b18a7e
+Base      deposited 6060000  released 6060000  refunded 0  closedOut true  settled(released+refunded==deposited) true
+Unichain  fillCount 6  filledTotal 6000000  closed true
+Lasna     debt 0  stuck 0  unacked 0  awaitingClose 0  cronMode 0  funds 0.1839 lREACT
+stack deployments/drillB  order 0x005c563f3256b0b0940d5573574099e3de1e74d56d224c0c92f0d8713ce7d15b
+Base      deposited 6060000  released 6060000  refunded 0  closedOut true  settled(released+refunded==deposited) true
+Unichain  fillCount 6  filledTotal 6000000  closed true
+Lasna     debt 0  stuck 0  unacked 0  awaitingClose 0  cronMode 0  funds 0.1839 lREACT

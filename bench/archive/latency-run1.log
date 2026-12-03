@@ -1,0 +1,19 @@
+L1 sample 1/5: 4024 ms
+L1 sample 2/5: 4780 ms
+L1 sample 3/5: 3947 ms
+L1 sample 4/5: 4039 ms
+L1 sample 5/5: 2678 ms
+order 0xc332d978a46b3a079226426141764df10a9ba0e41d44b252080341bf7c794445 registered; driving 100 fills
+fills sent: 1/100fills sent: 2/100fills sent: 3/100fills sent: 4/100fills sent: 5/100fills sent: 6/100fills sent: 7/100fills sent: 8/100fills sent: 9/100fills sent: 10/100fills sent: 11/100fills sent: 12/100fills sent: 13/100fills sent: 14/100fills sent: 15/100fills sent: 16/100fills sent: 17/100fills sent: 18/100fills sent: 19/100fills sent: 20/100fills sent: 21/100fills sent: 22/100fills sent: 23/100fills sent: 24/100fills sent: 25/100fills sent: 26/100fills sent: 27/100fills sent: 28/100fills sent: 29/100fills sent: 30/100fills sent: 31/100fills sent: 32/100fills sent: 33/100fills sent: 34/100fills sent: 35/100fills sent: 36/100fills sent: 37/100fills sent: 38/100fills sent: 39/100fills sent: 40/100fills sent: 41/100fills sent: 42/100fills sent: 43/100fills sent: 44/100fills sent: 45/100fills sent: 46/100fills sent: 47/100fills sent: 48/100fills sent: 49/100fills sent: 50/100fills sent: 51/100fills sent: 52/100fills sent: 53/100fills sent: 54/100fills sent: 55/100fills sent: 56/100fills sent: 57/100fills sent: 58/100fills sent: 59/100fills sent: 60/100fills sent: 61/100fills sent: 62/100fills sent: 63/100fills sent: 64/100fills sent: 65/100fills sent: 66/100fills sent: 67/100fills sent: 68/100fills sent: 69/100fills sent: 70/100fills sent: 71/100fills sent: 72/100fills sent: 73/100fills sent: 74/100fills sent: 75/100fills sent: 76/100fills sent: 77/100fills sent: 78/100fills sent: 79/100fills sent: 80/100fills sent: 81/100fills sent: 82/100fills sent: 83/100fills sent: 84/100fills sent: 85/100fills sent: 86/100fills sent: 87/100fills sent: 88/100fills sent: 89/100fills sent: 90/100fills sent: 91/100fills sent: 92/100fills sent: 93/100fills sent: 94/100fills sent: 95/100fills sent: 96/100fills sent: 97/100fills sent: 98/100fills sent: 99/100fills sent: 100/100
+
+L2 Filled(Unichain) -> Released(Base): n=66/100
+  p50 2.37 s  p95 3.04 s  p99 3.27 s  max 3.27 s
+L1 OrderOpened(Base) -> OrderRegistered(Unichain): n=5
+  p50 4.02 s  max 4.78 s
+
+Illustrative steady-flow model @ $100000/day:
+  solver capital tied up, FillBond (p50 2.37 s): $2.74
+  solver capital tied up, 10-min bridge baseline:      $694.44
+  reduction: 253x
+
+results written to bench/results.csv

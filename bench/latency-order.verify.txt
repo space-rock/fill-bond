@@ -1,0 +1,3 @@
+Base      deposited 111100000  released 101000000  refunded 10100000  closedOut true  settled(released+refunded==deposited) true
+Unichain  fillCount 100  filledTotal 100000000  closed true
+Lasna     debt 0  stuck 0  unacked 0  awaitingClose 0  cronMode 0  funds 1.1410 lREACT

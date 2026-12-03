@@ -1,0 +1,4 @@
+stack deployments  order 0x26f8df14577f7a53faf604e1fd97d66e5d72be8d7b2fc27d5be09192960b5786
+Base      deposited 1010000000  released 757500000  refunded 252500000  closedOut true  settled(released+refunded==deposited) true
+Unichain  fillCount 2  filledTotal 750000000  closed true
+Lasna     debt 0  stuck 0  unacked 0  awaitingClose 0  cronMode 0  funds 6.2393 lREACT

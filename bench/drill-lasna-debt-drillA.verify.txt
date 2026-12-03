@@ -1,0 +1,4 @@
+stack deployments/drillA  order 0x86f0d74328b3a1007665e05f92f676f364537bb5a9adaf7365cc319e5500155c
+Base      deposited 14140000  released 14140000  refunded 0  closedOut true  settled(released+refunded==deposited) true
+Unichain  fillCount 14  filledTotal 14000000  closed true
+Lasna     debt 0  stuck 0  unacked 0  awaitingClose 0  cronMode 0  funds 0.4116 lREACT

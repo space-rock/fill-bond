@@ -1,0 +1,37 @@
+# recovery drill origin-debt on deployments/drillB started 2026-12-03T10:40:59.905Z
+10:41:07  orderId                              0x994aa77bf754c5fa22bd7d922a8f5de503b5a0d1ebd2de71f779f1bba6b18a7e
+10:41:07  open (Base)                          https://sepolia.basescan.org/tx/0xaf9fee80acfdeda492a7afd879e0cec17bc49c8c627cb1248ad34c0d586f76ed
+10:41:11  registered on Unichain               true
+10:41:12  reactive funds at start (lREACT)     0.3054
+10:42:05  fills made on Unichain               6
+10:42:05  repaid on Base so far (units of deposit) 0 of 6060000
+10:42:05  origin settler debt (wei)            1155640200000
+10:42:06  reactive unacked callbacks           12
+10:42:06  -> funding origin settler + coverDebt() 
+10:42:09  fund origin (Base)                   https://sepolia.basescan.org/tx/0x26f5ec508b7fba86db8c3f60717d0676e48eb660641cd85375c28ec87956abb7
+10:42:09  coverDebt (Base)                     https://sepolia.basescan.org/tx/0x4405335b4fcc3d36e51673b21aa149ebf13dfabde955c83ffbe732d200f161d3
+10:42:10  origin settler debt after (wei)      0
+10:57:12  HEALED                               false
+10:57:12  healing took after funding (s)       902
+10:57:12  Base books: deposited                6060000
+10:57:12  Base books: released                 4040000
+10:57:12  Base books: refunded                 0
+10:57:12  released + refunded == deposited     false
+10:57:12  closedOut                            false
+10:57:21  Released receipts emitted (>= fills: retries re-emit) 4
+10:57:31  replay requests (Lasna)              0
+10:57:32  callback retries (Lasna)             20
+10:57:33  reactive unacked / stuck / cronOn    7 / 0 / true
+10:57:33  reactive funds at end (lREACT)       0.0065
+
+# --- appended by hand after the script stopped (its healing wait is capped at 900 s) ---
+# Two failures stacked on this stack, and both healed:
+#  1. Origin settler out of ETH (the drill's own failure): coverDebt() at 10:42:09 fixed it, but the reactive contract
+#     had meanwhile run out of lREACT. An earlier attempt of this drill crashed after opening order 0x005c563f...
+#     (the deployer had too little Base ETH for the 0.01 ETH top-up), so that order's callbacks and the cron also
+#     drew on the same small reserve (0.3054 lREACT at the start of this run).
+#  2. Reactive out of lREACT (debt 0.0149891 lREACT, 7 callbacks unacknowledged, cron fast). The script's 900 s wait
+#     ended with HEALED false at 10:57:12.
+# 10:57:38 deployer depositTo(reactive) 0.4 lREACT, tx 0x12da75e1d4b0b4184a863a18a29aed547e445e0e400ff7d7cfcafa9b4e9ea932
+# Base 'Released' for order 0x994aa77b... at 10:57:41-42 (3-4 s after the top-up), last Released for 0x005c563f... at 10:58:59
+# (81 s after the top-up). Final state of both orders: see drill-origin-debt-drillB.verify.txt (settled on Base's books, debt 0, unacked 0).

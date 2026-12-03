@@ -1,0 +1,14 @@
+# protections check on deployments 2026-12-03T09:51:23.682Z
+F1 open with inputAmount = 2^128: simulation AmountTooLarge  OK
+F1 open with inputAmount = 2^128: mined tx   reverted  https://sepolia.basescan.org/tx/0x9b9e82e4c2dd1ae91e9878254d9bb7fd7d56e263f0341cc960680d977911e45b
+F1 open with outputAmount = 2^128: simulation AmountTooLarge  OK
+F1 open with outputAmount = 2^128: mined tx  reverted  https://sepolia.basescan.org/tx/0x809b289316a8ed6417f0b0cd84a01bb3b9b9c05cecc4de61683404b3b00e3c5f
+order (100 USDC out, window 300 s)           0x76b4b4873def9a3329da760818a12b3ecd8e7db80632a86f6fb9566909014ac4
+registered on Unichain                       true
+B1 fill with repay = address(0): simulation  ZeroRepay  OK
+B1 fill with repay = address(0): mined tx    reverted  https://sepolia.uniscan.xyz/tx/0x247507d32413da0ac899626c3b15a3f2c07924eea9a9ae90cabdfbe431756ac2
+B3 reserve 0.5 USDC of a 100 USDC order: simulation ReservationTooSmall  OK
+B3 reserve 0.5 USDC of a 100 USDC order: mined tx reverted  https://sepolia.uniscan.xyz/tx/0x8487a6c0f5dce8de3eac7f91ca2c587c57c02db3f0d8a16c431b3038552d7de5
+B3 reserve exactly 1% (1 USDC)               success  https://sepolia.uniscan.xyz/tx/0x76f603e764f334adc25c9ae8a4ef616cadecf2b7b5b5573be54d82dafdc6b9ce
+   bond posted (6-decimal units)             100000  (10% of 1 USDC = 100000)
+DONE                                         all protections hold on the deployed contracts

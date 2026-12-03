@@ -1,0 +1,28 @@
+# recovery drill lasna-debt on deployments/drillA started 2026-12-03T10:28:43.430Z
+10:28:50  orderId                              0x86f0d74328b3a1007665e05f92f676f364537bb5a9adaf7365cc319e5500155c
+10:28:50  open (Base)                          https://sepolia.basescan.org/tx/0xda233b25d94161dea4a6d9dd8fb52685ba312c70d6a1c400022ba9783df35afc
+10:28:54  registered on Unichain               true
+10:28:55  reactive funds at start (lREACT)     0.1198
+10:29:12  reactive went into debt after fill # 4
+10:29:12  reactive debt (wei)                  29197200000000000
+10:30:26  fills made on Unichain               14
+10:30:26  repaid on Base so far (units of deposit) 3030000 of 14140000
+10:34:45  STUCK: order closed out on Base?     false
+10:34:45  STUCK: repaid on Base                3030000 of 14140000, refunded 0
+10:34:46  STUCK: reactive debt (wei)           29197200000000000
+10:34:46  -> depositTo(reactive) on Lasna      
+10:34:51  fund reactive (Lasna)                https://lasna.reactscan.net/address/0x9cB65a8eb84717F24B49ad5C6fE64DcdcC80e350  tx 0x3000d3290d1b386b0252b2c2b8d12e4408a6b18740785e36563218bdbb162e7d
+10:34:52  reactive debt after funding (wei)    0
+10:37:16  HEALED                               true
+10:37:16  healing took after funding (s)       145
+10:37:16  Base books: deposited                14140000
+10:37:16  Base books: released                 14140000
+10:37:16  Base books: refunded                 0
+10:37:16  released + refunded == deposited     true
+10:37:16  closedOut                            true
+10:37:21  Released receipts emitted (>= fills: retries re-emit) 15
+10:37:26  refund (Base)                        https://sepolia.basescan.org/tx/0xc3a66a932590bc0872764b78d2310046b388b22d2bcf0a26959a87ea94ac11ff
+10:37:28  replay requests (Lasna)              1
+10:37:28  callback retries (Lasna)             1
+10:37:29  reactive unacked / stuck / cronOn    0 / 0 / false
+10:37:30  reactive funds at end (lREACT)       0.4116

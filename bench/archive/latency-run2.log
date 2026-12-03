@@ -1,0 +1,14 @@
+order 0x2ac66f693bd8e3b4220423a2970b05b33a95c297aab617781ce8b0a2c52af4e4 registered; driving 36 fills
+fills sent: 1/36fills sent: 2/36fills sent: 3/36fills sent: 4/36fills sent: 5/36fills sent: 6/36fills sent: 7/36fills sent: 8/36fills sent: 9/36fills sent: 10/36fills sent: 11/36fills sent: 12/36fills sent: 13/36fills sent: 14/36fills sent: 15/36fills sent: 16/36fills sent: 17/36fills sent: 18/36fills sent: 19/36fills sent: 20/36fills sent: 21/36fills sent: 22/36fills sent: 23/36fills sent: 24/36fills sent: 25/36fills sent: 26/36fills sent: 27/36fills sent: 28/36fills sent: 29/36fills sent: 30/36fills sent: 31/36fills sent: 32/36fills sent: 33/36fills sent: 34/36fills sent: 35/36fills sent: 36/36
+
+L2 Filled(Unichain) -> Released(Base): n=26/36
+  p50 2.44 s  p95 3.26 s  p99 3.67 s  max 3.67 s
+L1 OrderOpened(Base) -> OrderRegistered(Unichain): n=0
+  p50 NaN s  max NaN s
+
+Illustrative steady-flow model @ $100000/day:
+  solver capital tied up, FillBond (p50 2.44 s): $2.82
+  solver capital tied up, 10-min bridge baseline:      $694.44
+  reduction: 246x
+
+results written to bench/results.csv

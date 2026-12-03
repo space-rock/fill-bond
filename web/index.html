@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FillBond order timeline</title>
+<style>
+  :root { --bg:#0e1116; --panel:#161b22; --line:#2a313c; --text:#e6edf3; --dim:#8b949e; --base:#4f8cff; --uni:#ff5fa2; --lasna:#3fb950; --warn:#d29922; }
+  * { box-sizing: border-box; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text); font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  h1 { margin:0 0 4px; font-size:20px; } .sub { color:var(--dim); margin-bottom:18px; }
+  form { display:grid; grid-template-columns: 1fr 1fr; gap:10px 14px; background:var(--panel); border:1px solid var(--line); padding:14px; border-radius:8px; }
+  label { display:flex; flex-direction:column; font-size:12px; color:var(--dim); gap:4px; }
+  input, select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  .wide { grid-column: 1 / -1; } button { padding:9px 14px; border-radius:6px; border:1px solid var(--line); background:#238636; color:#fff; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; } #status { color:var(--dim); margin:12px 0; min-height:18px; }
+  .err { color:#ff7b72; } .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap:12px; margin-bottom:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; } .card h3 { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
+  .kv { display:flex; justify-content:space-between; gap:12px; padding:2px 0; } .kv span:first-child { color:var(--dim); } .ok { color:var(--lasna); } .bad { color:#ff7b72; }
+  table { border-collapse:collapse; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:18px; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--dim); font-size:12px; font-weight:600; }
+  tr:last-child td { border-bottom:none; } .chip { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; color:#0e1116; }
+  .Base { background:var(--base); } .Unichain { background:var(--uni); } .Lasna { background:var(--lasna); } a { color:#79c0ff; text-decoration:none; } a:hover { text-decoration:underline; }
+  .mono { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; } .dim { color:var(--dim); } h2 { font-size:15px; margin:18px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>FillBond order timeline</h1>
+<div class="sub">Read-only. Pulls one order's events from Base Sepolia, Reactive Lasna and Unichain Sepolia and lines them up in time.</div>
+
+<form id="f">
+  <label>Example (fills in the stack, order id and tx, then loads) <select id="example">
+    <option value="">Custom: type an order id below</option>
+    <option value="main">Main stack: 3-solver demo (all four loops)</option>
+    <option value="A">Drill A: reactive ran out of lREACT, then healed</option>
+    <option value="B">Drill B: Origin settler out of ETH, then reactive out of lREACT; both healed</option>
+  </select></label>
+  <label>Stack (which deployment the order belongs to) <select id="stack"><option value="deployments">main (final)</option><option value="deployments/drillA">drill A</option><option value="deployments/drillB">drill B</option></select></label>
+  <label>Window after the order opens (minutes) <input id="win" type="number" value="25" min="1" max="240"></label>
+  <label class="wide">Order id <input id="orderId" placeholder="0x… (bytes32)" spellcheck="false"></label>
+  <label class="wide">Open tx hash on Base (gives the start time; optional if the order id is enough, in which case the last 3 h are searched)
+    <input id="openTx" placeholder="0x… (optional)" spellcheck="false"></label>
+  <div class="wide"><button id="go" type="submit">Load timeline</button></div>
+</form>
+<div id="status"></div>
+<div id="out"></div>
+</div>
+
+<script type="module">
+import { createPublicClient, http, parseAbi, keccak256, encodeAbiParameters, decodeEventLog, defineChain, formatUnits, toHex, toEventSelector } from "https://esm.sh/viem@2";
+
+const $ = (id) => document.getElementById(id);
+const short = (h) => h.slice(0, 10) + "…" + h.slice(-6);
+const USDC = (v) => formatUnits(v, 6);
+const CHUNK = 190n; // public RPCs cap eth_getLogs ranges (Base: 200 blocks)
+
+const mk = (id, name, rpc, explorer) => ({
+  key: name.split(" ")[0], explorer,
+  client: createPublicClient({ chain: defineChain({ id, name, nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [rpc] } } }), transport: http() }),
+});
+const CHAINS = {
+  Base: mk(84532, "Base Sepolia", "https://sepolia.base.org", "https://sepolia.basescan.org/tx/"),
+  Unichain: mk(1301, "Unichain Sepolia", "https://sepolia.unichain.org", "https://sepolia.uniscan.xyz/tx/"),
+  Lasna: mk(5318007, "Lasna", "https://lasna-rpc.rnk.dev/", "https://lasna.reactscan.net/tx/"),
+};
+const SYSTEM = "0x8888888888888888888888888888888888888888";
+
+const ABI = parseAbi([
+  "event OrderOpened(bytes32 indexed orderId, address indexed user, uint256 inputAmount, uint256 outputAmount, address recipient, address outputToken, uint32 fillDeadline)",
+  "event Released(bytes32 indexed orderId, bytes32 indexed fillKey, address indexed solverRepay, uint256 amount)",
+  "event Refunded(bytes32 indexed orderId, address indexed user, uint256 amount)",
+  "event OrderRegistered(bytes32 indexed orderId, address recipient, address outputToken, uint256 outputAmount, uint32 fillDeadline)",
+  "event Reserved(bytes32 indexed orderId, address indexed solver, uint256 amount, uint256 bond, uint32 expiry)",
+  "event Filled(bytes32 indexed orderId, address indexed solver, uint256 amount, address repayOnOrigin, uint256 fillSeq)",
+  "event FillReplayed(bytes32 indexed orderId, uint256 amount, address repayOnOrigin, uint256 fillSeq)",
+  "event Slashed(bytes32 indexed orderId, address indexed solver, uint256 amount)",
+  "event OrderClosed(bytes32 indexed orderId, uint256 filledTotal, uint256 fillCount, uint256 slashedTotal)",
+  "event CloseRequested(bytes32 indexed orderId, uint8 attempt)",
+  "event ReplayRequested(bytes32 indexed orderId, uint256 fromSeq, uint8 attempt)",
+  "event CallbackRetried(bytes32 indexed key, uint8 attempt)",
+  "event CronModeChanged(uint8 mode)",
+]);
+const BOOKS = parseAbi(["function deposited(bytes32) view returns (uint256)", "function released(bytes32) view returns (uint256)", "function refunded(bytes32) view returns (uint256)", "function closedOut(bytes32) view returns (bool)"]);
+const DEST = parseAbi(["function orders(bytes32) view returns (address,address,uint256,uint32,uint256,uint256,uint256,uint256,bool,bool)"]);
+const REACT = parseAbi(["function unackedCount() view returns (uint256)", "function stuckOrders() view returns (uint256)", "function awaitingClose() view returns (uint256)", "function cronMode() view returns (uint8)"]);
+const SYS = parseAbi(["function debt(address) view returns (uint256)", "function reserves(address) view returns (uint256)"]);
+const MODE = ["off", "Cron100 (slow)", "Cron10 (fast)"];
+
+const tsCache = new Map();
+async function blockTs(chain, n) {
+  const k = chain.key + n; if (tsCache.has(k)) return tsCache.get(k);
+  const b = await chain.client.getBlock({ blockNumber: n }); tsCache.set(k, Number(b.timestamp)); return tsCache.get(k);
+}
+
+/** First block at or after unix time `ts` (estimate from the chain's average block time, then refine). */
+async function blockAt(chain, ts) {
+  const latest = await chain.client.getBlock();
+  if (Number(latest.timestamp) <= ts) return latest.number;
+  const probe = await chain.client.getBlock({ blockNumber: latest.number - 5000n });
+  const bt = (Number(latest.timestamp) - Number(probe.timestamp)) / 5000;
+  let n = latest.number - BigInt(Math.floor((Number(latest.timestamp) - ts) / bt));
+  for (let i = 0; i < 6; i++) {
+    const t = await blockTs(chain, n); const diff = ts - t; if (Math.abs(diff) <= 2 * bt) break;
+    n += BigInt(Math.round(diff / bt));
+  }
+  return n < 0n ? 0n : n;
+}
+
+async function logsOf(chain, address, from, to, topics) {
+  const out = [];
+  for (let lo = from; lo <= to; lo += CHUNK) {
+    const hi = lo + CHUNK - 1n < to ? lo + CHUNK - 1n : to;
+    out.push(...await chain.client.request({ method: "eth_getLogs", params: [{ address, fromBlock: toHex(lo), toBlock: toHex(hi), topics }] }));
+  }
+  return out;
+}
+
+function decode(l) { try { return decodeEventLog({ abi: ABI, data: l.data, topics: l.topics }); } catch { return null; } }
+
+function describe(ev) {
+  const a = ev.args;
+  switch (ev.eventName) {
+    case "OrderOpened": return `escrow ${USDC(a.inputAmount)} for ${USDC(a.outputAmount)} out, deadline ${new Date(Number(a.fillDeadline) * 1000).toISOString().slice(11, 19)}Z`;
+    case "OrderRegistered": return `registered on Unichain (wants ${USDC(a.outputAmount)})`;
+    case "Reserved": return `solver ${short(a.solver)} reserves ${USDC(a.amount)}, bond ${USDC(a.bond)}`;
+    case "Filled": return `fill #${a.fillSeq} by ${short(a.solver)}: ${USDC(a.amount)}`;
+    case "FillReplayed": return `fill #${a.fillSeq} replayed: ${USDC(a.amount)}`;
+    case "Released": return `solver repaid ${USDC(a.amount)} → ${short(a.solverRepay)}`;
+    case "Slashed": return `solver ${short(a.solver)} slashed ${USDC(a.amount)}`;
+    case "OrderClosed": return `closed: ${a.fillCount} fills, filled ${USDC(a.filledTotal)}, slashed ${USDC(a.slashedTotal)}`;
+    case "Refunded": return `user refunded ${USDC(a.amount)}`;
+    case "CloseRequested": return `close requested (attempt ${a.attempt})`;
+    case "ReplayRequested": return `replay requested from fill #${a.fromSeq} (attempt ${a.attempt})`;
+    case "CallbackRetried": return `callback re-requested (attempt ${a.attempt}) · key ${short(a.key)}`;
+    case "CronModeChanged": return `cron mode → ${MODE[Number(a.mode)]}`;
+    default: return "";
+  }
+}
+
+async function run(e) {
+  e?.preventDefault();
+  const go = $("go"); go.disabled = true; $("out").innerHTML = ""; $("status").className = ""; const say = (s) => ($("status").textContent = s);
+  try {
+    const dir = $("stack").value; const orderId = $("orderId").value.trim();
+    if (!/^0x[0-9a-fA-F]{64}$/.test(orderId)) throw new Error("order id must be 0x + 64 hex characters");
+    say("loading deployment…");
+    const j = async (f) => (await fetch(`../${dir}/${f}.json`)).json();
+    const [lasna, base, uni] = await Promise.all([j("lasna"), j("base-sepolia"), j("unichain-sepolia")]);
+    const A = { reactive: lasna.reactive, origin: base.originSettler, dest: uni.destinationSettler };
+
+    // start time
+    let openTs;
+    const tx = $("openTx").value.trim();
+    if (tx) {
+      const r = await CHAINS.Base.client.getTransactionReceipt({ hash: tx });
+      openTs = await blockTs(CHAINS.Base, r.blockNumber);
+    } else {
+      openTs = Math.floor(Date.now() / 1000) - 3 * 3600;
+    }
+    const end = openTs + Number($("win").value) * 60;
+    const nowTs = Math.floor(Date.now() / 1000);
+
+    say("locating blocks on three chains…");
+    const range = {};
+    for (const [k, c] of Object.entries(CHAINS)) {
+      const from = await blockAt(c, openTs - 30);
+      const toTs = Math.min(end, nowTs);
+      const to = await blockAt(c, toTs);
+      range[k] = { from, to: to > from ? to : from };
+    }
+
+    say("reading logs…");
+    const ot = [null, orderId];
+    const [bLogs, uLogs, lOrder, lRetry, lCron] = await Promise.all([
+      logsOf(CHAINS.Base, A.origin, range.Base.from, range.Base.to, ot),
+      logsOf(CHAINS.Unichain, A.dest, range.Unichain.from, range.Unichain.to, ot),
+      logsOf(CHAINS.Lasna, A.reactive, range.Lasna.from, range.Lasna.to, ot),
+      logsOf(CHAINS.Lasna, A.reactive, range.Lasna.from, range.Lasna.to, [SEL.CallbackRetried]),
+      logsOf(CHAINS.Lasna, A.reactive, range.Lasna.from, range.Lasna.to, [SEL.CronModeChanged]),
+    ]);
+
+    const rows = [];
+    const push = async (chainName, l) => {
+      const ev = decode(l); if (!ev) return;
+      rows.push({ ts: await blockTs(CHAINS[chainName], BigInt(l.blockNumber)), chain: chainName, ev, tx: l.transactionHash, logIndex: parseInt(l.logIndex, 16) });
+    };
+    await Promise.all([...bLogs.map((l) => push("Base", l)), ...uLogs.map((l) => push("Unichain", l)),
+      ...lOrder.map((l) => push("Lasna", l)), ...lRetry.map((l) => push("Lasna", l)), ...lCron.map((l) => push("Lasna", l))]);
+    rows.sort((a, b) => a.ts - b.ts || a.logIndex - b.logIndex);
+    // Reactive-wide events (cron mode, callback retries) are not tagged with an order id: keep only those that fall
+    // inside this order's own activity, so later orders do not clutter the tail.
+    const lastOrderTs = Math.max(0, ...rows.filter((r) => r.ev.args?.orderId === orderId).map((r) => r.ts));
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const own = rows[i].ev.args?.orderId === orderId;
+      if (!own && rows[i].ts > lastOrderTs + 20) rows.splice(i, 1);
+    }
+    const t0 = rows.find((r) => r.ev.eventName === "OrderOpened")?.ts ?? rows[0]?.ts ?? openTs;
+    if (!rows.length) throw new Error(`no events for this order on stack "${dir}" in the window: an order only exists on the stack it was created on, so check the stack, the order id and the open tx hash (or pick an example)`);
+
+    // ---- summary cards (current on-chain state)
+    const [dep, rel, ref, closed] = await Promise.all(["deposited", "released", "refunded", "closedOut"].map((f) => CHAINS.Base.client.readContract({ address: A.origin, abi: BOOKS, functionName: f, args: [orderId] })));
+    const o = await CHAINS.Unichain.client.readContract({ address: A.dest, abi: DEST, functionName: "orders", args: [orderId] });
+    const [unacked, stuck, awaiting, mode, debt, reserves] = await Promise.all([
+      ...["unackedCount", "stuckOrders", "awaitingClose", "cronMode"].map((f) => CHAINS.Lasna.client.readContract({ address: A.reactive, abi: REACT, functionName: f })),
+      CHAINS.Lasna.client.readContract({ address: SYSTEM, abi: SYS, functionName: "debt", args: [A.reactive] }),
+      CHAINS.Lasna.client.readContract({ address: SYSTEM, abi: SYS, functionName: "reserves", args: [A.reactive] }),
+    ]);
+    const settled = closed && rel + ref === dep;
+    const kv = (k, v, cls = "") => `<div class="kv"><span>${k}</span><span class="${cls}">${v}</span></div>`;
+    const cards = `<div class="grid">
+      <div class="card"><h3>Base (escrow books)</h3>${kv("deposited", USDC(dep))}${kv("released", USDC(rel))}${kv("refunded", USDC(ref))}${kv("closed out", closed)}${kv("settled", settled ? "yes: released + refunded = deposited" : "no", settled ? "ok" : "bad")}</div>
+      <div class="card"><h3>Unichain (authority on fills)</h3>${kv("fills", o[6])}${kv("filled", USDC(o[5]))}${kv("slashed", USDC(o[7]))}${kv("closed", o[9])}</div>
+      <div class="card"><h3>Lasna (reactive contract)</h3>${kv("debt", debt.toString(), debt > 0n ? "bad" : "ok")}${kv("reserves", (Number(reserves) / 1e18).toFixed(3) + " lREACT")}${kv("unacknowledged", unacked.toString())}${kv("stuck / awaiting close", `${stuck} / ${awaiting}`)}${kv("cron", MODE[Number(mode)])}</div>
+    </div>`;
+
+    // ---- fill -> repayment latency (Unichain Filled block time -> Base Released block time)
+    const filled = new Map(); const releasedAt = new Map();
+    for (const r of rows) {
+      if (r.ev.eventName === "Filled" || r.ev.eventName === "FillReplayed") { if (!filled.has(r.ev.args.fillSeq) || r.ev.eventName === "Filled") filled.set(r.ev.args.fillSeq, r); }
+      if (r.ev.eventName === "Released" && !releasedAt.has(r.ev.args.fillKey)) releasedAt.set(r.ev.args.fillKey, r.ts);
+    }
+    const lat = [];
+    for (const [seq, f] of [...filled.entries()].sort((a, b) => Number(a[0] - b[0]))) {
+      const key = keccak256(encodeAbiParameters([{ type: "bytes32" }, { type: "uint256" }], [orderId, seq]));
+      const rt = releasedAt.get(key);
+      lat.push({ seq, fillTs: f.ts, rel: rt, d: rt === undefined ? null : rt - f.ts, replayed: f.ev.eventName === "FillReplayed" });
+    }
+    const ds = lat.filter((x) => x.d !== null).map((x) => x.d).sort((a, b) => a - b);
+    const q = (p) => ds[Math.min(ds.length - 1, Math.ceil((p / 100) * ds.length) - 1)];
+    const latHtml = lat.length ? `<h2>Fill → solver repaid (block timestamps, 1 s granularity)</h2>
+      <div class="dim" style="margin-bottom:6px">${lat.length} fills · repaid ${ds.length}${ds.length ? ` · p50 ${q(50)} s · max ${ds[ds.length - 1]} s` : ""}${lat.some((x) => x.replayed) ? " · includes replayed fills (healed later, not a latency sample)" : ""}</div>` : "";
+
+    // ---- timeline table
+    const body = rows.map((r) => `<tr><td class="mono">${r.ts - t0 < 0 ? "−" : "+"}${Math.abs(r.ts - t0)}s</td><td class="mono dim">${new Date(r.ts * 1000).toISOString().slice(11, 19)}</td>
+      <td><span class="chip ${r.chain}">${r.chain}</span></td><td>${r.ev.eventName}</td><td>${describe(r.ev)}</td>
+      <td class="mono"><a href="${CHAINS[r.chain].explorer}${r.tx}" target="_blank" rel="noopener">${short(r.tx)}</a></td></tr>`).join("");
+    $("out").innerHTML = cards + latHtml + `<h2>Timeline</h2><table><thead><tr><th>t</th><th>UTC</th><th>chain</th><th>event</th><th>detail</th><th>tx</th></tr></thead><tbody>${body}</tbody></table>
+      <div class="dim">Lasna rows other than close/replay requests (cron mode changes, callback retries) are the reactive contract's own events during this order's lifetime, not filtered by order.</div>`;
+    say(`${rows.length} events · stack ${dir}`);
+  } catch (err) { $("status").className = "err"; $("status").textContent = err.shortMessage || err.message || String(err); console.error(err); }
+  finally { go.disabled = false; }
+}
+
+const SEL = { CallbackRetried: toEventSelector("CallbackRetried(bytes32,uint8)"), CronModeChanged: toEventSelector("CronModeChanged(uint8)") };
+const PRESETS = {
+  main: { stack: "deployments", order: "0x728a9f640aa591d5eab6924b373a3268dc0bc7626758d0ca2d7bb0d6be02b2e1", tx: "0x31820763e107190e88c3bcd82eee95259af9a74cc6f0ff6f6c76fb105728b0c9" },
+  A: { stack: "deployments/drillA", order: "0x86f0d74328b3a1007665e05f92f676f364537bb5a9adaf7365cc319e5500155c", tx: "0xda233b25d94161dea4a6d9dd8fb52685ba312c70d6a1c400022ba9783df35afc" },
+  B: { stack: "deployments/drillB", order: "0x994aa77bf754c5fa22bd7d922a8f5de503b5a0d1ebd2de71f779f1bba6b18a7e", tx: "0xaf9fee80acfdeda492a7afd879e0cec17bc49c8c627cb1248ad34c0d586f76ed" },
+};
+function applyPreset(k) {
+  const p = PRESETS[k]; if (!p) return;
+  $("stack").value = p.stack; $("orderId").value = p.order; $("openTx").value = p.tx;
+}
+$("f").addEventListener("submit", run);
+// picking an example fills in everything and loads it
+$("example").addEventListener("change", () => { if ($("example").value) { applyPreset($("example").value); run(); } });
+// changing the stack by hand reloads the current order against that stack
+$("stack").addEventListener("change", () => { $("example").value = ""; if ($("orderId").value) run(); });
+const q0 = new URLSearchParams(location.search);
+if (!q0.get("order")) { $("example").value = "main"; applyPreset("main"); run(); } // first visit: show the demo straight away
+if (q0.get("order")) { $("orderId").value = q0.get("order"); if (q0.get("tx")) $("openTx").value = q0.get("tx"); if (q0.get("stack")) $("stack").value = q0.get("stack"); run(); }
+</script>
+</body>
+</html>

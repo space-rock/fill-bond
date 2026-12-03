@@ -1,0 +1,59 @@
+{
+  "label": "scenario",
+  "fromBlock": 9845684,
+  "toBlock": 9845887,
+  "reactive": "0xfD7e4b4A1251D49406A36Cedcfc12C9Da2EAc5Bf",
+  "totalTxs": 17,
+  "totalLreact": 0.2192502,
+  "rows": [
+    {
+      "kind": "cron10 tick",
+      "count": 8,
+      "avgGas": 83374.875,
+      "avgLreact": 0.0083374875,
+      "totalLreact": 0.0666999
+    },
+    {
+      "kind": "Filled (release)",
+      "count": 2,
+      "avgGas": 259796,
+      "avgLreact": 0.0259796,
+      "totalLreact": 0.0519592
+    },
+    {
+      "kind": "OrderClosed (refund)",
+      "count": 1,
+      "avgGas": 315620,
+      "avgLreact": 0.031562,
+      "totalLreact": 0.031562
+    },
+    {
+      "kind": "OrderOpened (register)",
+      "count": 1,
+      "avgGas": 253771,
+      "avgLreact": 0.0253771,
+      "totalLreact": 0.0253771
+    },
+    {
+      "kind": "cron100 tick",
+      "count": 2,
+      "avgGas": 89342.5,
+      "avgLreact": 0.00893425,
+      "totalLreact": 0.0178685
+    },
+    {
+      "kind": "Released (ack)",
+      "count": 2,
+      "avgGas": 84704.5,
+      "avgLreact": 0.00847045,
+      "totalLreact": 0.0169409
+    },
+    {
+      "kind": "Refunded (ack)",
+      "count": 1,
+      "avgGas": 88426,
+      "avgLreact": 0.0088426,
+      "totalLreact": 0.0088426
+    }
+  ]
+}
