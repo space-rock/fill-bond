@@ -3,3 +3,5 @@ cache/
 broadcast/
 node_modules/
 .env
+video/
+assets/

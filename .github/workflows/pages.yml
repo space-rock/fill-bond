@@ -1,0 +1,35 @@
+name: Deploy order timeline page to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "deployments/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site (the page and the public deployment manifests only)
+        run: |
+          mkdir -p _site/web _site/deployments/drillA _site/deployments/drillB
+          cp web/index.html _site/web/index.html
+          cp deployments/*.json _site/deployments/
+          cp deployments/drillA/*.json _site/deployments/drillA/
+          cp deployments/drillB/*.json _site/deployments/drillB/
+          echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=web/"><a href="web/">FillBond order timeline</a>' > _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

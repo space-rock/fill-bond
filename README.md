@@ -179,7 +179,7 @@ Network constants: Base Sepolia callback proxy `0x476F44b11F5C942c58f4c8E3d0300E
 Requires [Foundry](https://book.getfoundry.sh/) and Node 22+.
 
 ```bash
-git clone --recurse-submodules https://github.com/space-rock/fill-bond.git && cd fill-bond
+  git clone --recurse-submodules https://github.com/space-rock/fill-bond.git && cd fill-bond
 forge test                      # 122 tests, including the invariant suite
 pnpm install
 cp .env.example .env            # throwaway testnet keys only
@@ -222,6 +222,8 @@ python3 -m http.server --bind 127.0.0.1 --directory "$demo_dir" 8000
 ```
 
 Open `http://127.0.0.1:8000/web/`: it loads the three-solver demo, and the **Example** dropdown switches to the two recovery drills.
+
+The page is also published with GitHub Pages (`.github/workflows/pages.yml`, which ships only the page and the public deployment manifests): https://space-rock.github.io/fill-bond/web/
 
 ## Safety and trust model
 
